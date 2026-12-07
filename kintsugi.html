@@ -138,7 +138,7 @@
       <span class="h-px w-6 sm:w-10 bg-amber-400/50"></span>
     </div>
     <p id="instructionText" class="mt-1.5 text-xs sm:text-sm text-stone-300/90 tracking-wide text-center hint-pulse transition-all duration-500">
-      Your task: drag the two halves together to mend the bowl
+      Your task: drag both halves together at once to mend the bowl
     </p>
   </header>
 
@@ -1055,7 +1055,7 @@
       halves.right.dragging = false;
 
       // Reset UI
-      instructionText.textContent = 'Your task: drag the two halves together to mend the bowl';
+      instructionText.textContent = 'Your task: drag both halves together at once to mend the bowl';
       instructionText.classList.add('hint-pulse');
       mendedBanner.classList.add('opacity-0', '-translate-y-2');
       mendedBanner.classList.remove('opacity-100', 'translate-y-0');
@@ -1089,8 +1089,9 @@
           halves.right.targetAngle = 0.02 * (1 - alignFactor);
         }
 
-        // Subtle magnetic pull when very close (even before release, or upon release)
-        if (dist < snapThreshold && (halves.left.dragging || halves.right.dragging)) {
+        // Only mend once BOTH halves are being dragged together —
+        // dragging a single half next to the other must not connect them.
+        if (dist < snapThreshold && halves.left.dragging && halves.right.dragging) {
           triggerMend();
         }
       }
@@ -1234,17 +1235,6 @@
 
       if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
         canvas.releasePointerCapture(e.pointerId);
-      }
-
-      // Check proximity on release as well
-      if (!isMended) {
-        const dist = Math.hypot(
-          halves.right.x - halves.left.x,
-          halves.right.y - halves.left.y
-        );
-        if (dist < bowlMetrics.rx * 0.34) {
-          triggerMend();
-        }
       }
 
       if (!halves.left.dragging && !halves.right.dragging) {
