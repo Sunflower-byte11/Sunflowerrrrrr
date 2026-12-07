@@ -7,28 +7,79 @@
   <style>
     html,body{margin:0;height:100%;background:#000;overflow:hidden}
     #frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}
+    #musicToggle{
+      position:fixed;top:14px;right:14px;z-index:2147483647;
+      display:none;align-items:center;justify-content:center;
+      width:2.75rem;height:2.75rem;padding:0;border-radius:9999px;
+      border:1px solid rgba(252,211,77,.35);
+      background:rgba(28,25,23,.72);color:#fcd34d;
+      -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+      box-shadow:0 8px 22px rgba(0,0,0,.4);cursor:pointer;
+      transition:transform .15s ease,background .15s ease,color .15s ease;
+      -webkit-tap-highlight-color:transparent;
+    }
+    #musicToggle:hover{background:rgba(245,158,11,.25);color:#fde68a}
+    #musicToggle:active{transform:scale(.94)}
+    #musicToggle:focus-visible{outline:2px solid #fef3c7;outline-offset:3px}
+    #musicToggle svg{width:1.15rem;height:1.15rem}
   </style>
 </head>
 <body>
   <iframe id="frame" src="card.html" allow="autoplay; encrypted-media; fullscreen" title="Surprise"></iframe>
   <!-- Background music: Blue - Yung Kai feat. MINNIE -->
   <audio id="background-music" src="assets/blue-yung-kai-minnie.mp3" loop preload="auto"></audio>
+  <button id="musicToggle" type="button" aria-label="Pause music" title="Pause music">
+    <svg id="musicPauseIcon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6.75 5.25A1.5 1.5 0 0 0 5.25 6.75v10.5a1.5 1.5 0 0 0 1.5 1.5h1.5a1.5 1.5 0 0 0 1.5-1.5V6.75a1.5 1.5 0 0 0-1.5-1.5h-1.5zm9 0a1.5 1.5 0 0 0-1.5 1.5v10.5a1.5 1.5 0 0 0 1.5 1.5h1.5a1.5 1.5 0 0 0 1.5-1.5V6.75a1.5 1.5 0 0 0-1.5-1.5h-1.5z"/>
+    </svg>
+    <svg id="musicPlayIcon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" style="display:none">
+      <path d="M8.25 5.4a1.2 1.2 0 0 1 1.83-1.02l8.4 5.6a1.2 1.2 0 0 1 0 2.04l-8.4 5.6a1.2 1.2 0 0 1-1.83-1.02V5.4z"/>
+    </svg>
+  </button>
   <script>
   (function(){
     const audio=document.getElementById('background-music');
+    const musicToggle=document.getElementById('musicToggle');
+    const pauseIcon=document.getElementById('musicPauseIcon');
+    const playIcon=document.getElementById('musicPlayIcon');
     audio.volume=0.75;
+
+    function syncMusicIcon(){
+      const playing=!audio.paused;
+      pauseIcon.style.display=playing?'':'none';
+      playIcon.style.display=playing?'none':'';
+      const label=playing?'Pause music':'Play music';
+      musicToggle.setAttribute('aria-label', label);
+      musicToggle.title=label;
+    }
+
+    audio.addEventListener('play', syncMusicIcon);
+    audio.addEventListener('pause', syncMusicIcon);
+
+    musicToggle.addEventListener('click', function(){
+      if(audio.paused){
+        audio.play().catch(function(error){
+          console.error('Unable to play background music:', error);
+        });
+      } else {
+        audio.pause();
+      }
+    });
 
     // Opening the envelope with its heart seal starts the song.
     window.addEventListener('message', function(e){
       if(e.source !== document.getElementById('frame').contentWindow) return;
       if(!e.data || e.data.type !== 'play-music') return;
 
+      musicToggle.style.display='flex';
       if(audio.paused){
         audio.play().catch(function(error){
           console.error('Unable to play background music:', error);
         });
       }
     });
+
+    syncMusicIcon();
   })();
   </script>
 </body>

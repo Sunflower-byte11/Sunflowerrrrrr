@@ -281,6 +281,7 @@
         targetAngle: -0.06,
         scale: 1,
         dragging: false,
+        pointerId: null,
         dragOffsetX: 0,
         dragOffsetY: 0,
         hover: false
@@ -297,6 +298,7 @@
         targetAngle: 0.07,
         scale: 1,
         dragging: false,
+        pointerId: null,
         dragOffsetX: 0,
         dragOffsetY: 0,
         hover: false
@@ -309,8 +311,6 @@
     let goldShimmerPhase = 0;   // Continuous shimmer along gold seam
     let snapPulse = 0;          // Elastic bounce on connect
     let particles = [];         // Gold dust & spark particles
-    let activePointerId = null;
-    let draggedHalf = null;
 
     // -------------------------------------------------------------------------
     // WEB AUDIO API SOUND SYNTHESIS (No external audio files)
@@ -1010,8 +1010,10 @@
       halves.right.targetAngle = 0;
       halves.right.dragging = false;
 
-      draggedHalf = null;
-      activePointerId = null;
+      ['left', 'right'].forEach((key) => {
+        halves[key].dragging = false;
+        halves[key].pointerId = null;
+      });
 
       playCeramicClinkSound();
       spawnGoldParticles(clampedX, clampedY);
@@ -1029,8 +1031,10 @@
       mendProgress = 0;
       snapPulse = 0;
       particles = [];
-      draggedHalf = null;
-      activePointerId = null;
+      ['left', 'right'].forEach((key) => {
+        halves[key].dragging = false;
+        halves[key].pointerId = null;
+      });
 
       if (regenerateCrack) {
         generateFractureLine();
@@ -1155,24 +1159,29 @@
       };
     }
 
+    function halfForPointer(pointerId) {
+      if (halves.left.pointerId === pointerId) return halves.left;
+      if (halves.right.pointerId === pointerId) return halves.right;
+      return null;
+    }
+
     canvas.addEventListener('pointerdown', (e) => {
-      if (activePointerId !== null) return;
       initAudio();
 
       const pos = getPointerPos(e);
 
-      // Check top-most rendered half first (right half is drawn after left half)
+      // Check top-most rendered half first (right half is drawn after left half).
+      // Skip halves already held by another finger so both hands can work at once.
       let picked = null;
-      if (hitTestHalf(pos.x, pos.y, 'right')) {
+      if (!halves.right.dragging && hitTestHalf(pos.x, pos.y, 'right')) {
         picked = halves.right;
-      } else if (hitTestHalf(pos.x, pos.y, 'left')) {
+      } else if (!halves.left.dragging && hitTestHalf(pos.x, pos.y, 'left')) {
         picked = halves.left;
       }
 
       if (picked) {
-        activePointerId = e.pointerId;
+        picked.pointerId = e.pointerId;
         canvas.setPointerCapture(e.pointerId);
-        draggedHalf = picked;
         picked.dragging = true;
         picked.dragOffsetX = pos.x - picked.x;
         picked.dragOffsetY = pos.y - picked.y;
@@ -1186,14 +1195,15 @@
 
     canvas.addEventListener('pointermove', (e) => {
       const pos = getPointerPos(e);
+      const half = halfForPointer(e.pointerId);
 
-      if (draggedHalf && e.pointerId === activePointerId) {
+      if (half && half.dragging) {
         const marginX = bowlMetrics.rx * 0.45;
         const marginTop = bowlMetrics.ry * 1.4;
         const marginBot = height - bowlMetrics.height * 0.95;
 
-        const nextX = Math.max(marginX, Math.min(width - marginX, pos.x - draggedHalf.dragOffsetX));
-        const nextY = Math.max(marginTop, Math.min(marginBot, pos.y - draggedHalf.dragOffsetY));
+        const nextX = Math.max(marginX, Math.min(width - marginX, pos.x - half.dragOffsetX));
+        const nextY = Math.max(marginTop, Math.min(marginBot, pos.y - half.dragOffsetY));
 
         if (isMended) {
           // If already mended, both halves move together as one unified bowl!
@@ -1202,10 +1212,10 @@
           halves.right.targetX = nextX;
           halves.right.targetY = nextY;
         } else {
-          draggedHalf.targetX = nextX;
-          draggedHalf.targetY = nextY;
+          half.targetX = nextX;
+          half.targetY = nextY;
         }
-      } else {
+      } else if (!halves.left.dragging && !halves.right.dragging) {
         // Hover cursor feedback
         const overRight = hitTestHalf(pos.x, pos.y, 'right');
         const overLeft = hitTestHalf(pos.x, pos.y, 'left');
@@ -1216,24 +1226,30 @@
     });
 
     function releasePointer(e) {
-      if (e.pointerId !== activePointerId) return;
-      if (draggedHalf) {
-        draggedHalf.dragging = false;
+      const half = halfForPointer(e.pointerId);
+      if (!half) return;
 
-        // Check proximity on release as well
-        if (!isMended) {
-          const dist = Math.hypot(
-            halves.right.x - halves.left.x,
-            halves.right.y - halves.left.y
-          );
-          if (dist < bowlMetrics.rx * 0.34) {
-            triggerMend();
-          }
+      half.dragging = false;
+      half.pointerId = null;
+
+      if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
+
+      // Check proximity on release as well
+      if (!isMended) {
+        const dist = Math.hypot(
+          halves.right.x - halves.left.x,
+          halves.right.y - halves.left.y
+        );
+        if (dist < bowlMetrics.rx * 0.34) {
+          triggerMend();
         }
       }
-      draggedHalf = null;
-      activePointerId = null;
-      canvas.style.cursor = 'default';
+
+      if (!halves.left.dragging && !halves.right.dragging) {
+        canvas.style.cursor = 'default';
+      }
     }
 
     canvas.addEventListener('pointerup', releasePointer);
