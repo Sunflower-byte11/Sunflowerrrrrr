@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kintsugi — Ceramic Restoration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background-color: #000;
+    }
+    body { transition: opacity 0.8s ease; }
+    body.fade-out { opacity: 0; }
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /* Subtle tactile glass panel */
+    .glass-panel {
+      background: rgba(28, 25, 23, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .swatch-ring {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .swatch-ring.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px #1c1917, 0 0 0 4px #eab308;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+    .hint-pulse {
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+
+/* minimal utilities (replaces Tailwind CDN for this page) */
+*,::before,::after{box-sizing:border-box;border:0 solid}
+.hidden{display:none}
+.relative{position:relative}.absolute{position:absolute}
+.inset-0{top:0;right:0;bottom:0;left:0}
+.top-0{top:0}.left-0{left:0}.right-0{right:0}.bottom-5{bottom:1.25rem}
+.left-1\/2{left:50%}.-translate-x-1\/2{transform:translateX(-50%)}
+.z-10{z-index:10}
+.flex{display:flex}.inline-flex{display:inline-flex}.flex-col{flex-direction:column}
+.items-center{align-items:center}.justify-center{justify-content:center}
+.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}
+.w-full{width:100%}.h-full{height:100%}.w-4{width:1rem}.h-4{height:1rem}
+.w-5{width:1.25rem}.h-5{height:1.25rem}.w-6{width:1.5rem}.h-6{height:1.5rem}
+.w-7{width:1.75rem}.h-7{height:1.75rem}.w-8{width:2rem}.w-14{width:3.5rem}.h-14{height:3.5rem}
+.w-24{width:6rem}.h-px{height:1px}.w-max{width:max-content}
+.max-w-md{max-width:28rem}.max-w-\[94vw\]{max-width:94vw}
+.mx-auto{margin-left:auto;margin-right:auto}
+.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}
+.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-7{margin-bottom:1.75rem}
+.mt-1\.5{margin-top:.375rem}.mt-6{margin-top:1.5rem}
+.p-2{padding:.5rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}
+.px-4{padding-left:1rem;padding-right:1rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}
+.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}
+.px-7{padding-left:1.75rem;padding-right:1.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}
+.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.pt-5{padding-top:1.25rem}
+.rounded-xl{border-radius:.75rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}
+.border{border-width:1px}
+.border-amber-400\/30{border-color:rgba(251,191,36,.3)}
+.bg-amber-400\/50{background-color:rgba(251,191,36,.5)}
+.bg-amber-500\/20{background-color:rgba(245,158,11,.2)}
+.text-center{text-align:center}
+.text-xs{font-size:.75rem;line-height:1rem}.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-lg{font-size:1.125rem;line-height:1.75rem}.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[15px\]{font-size:15px}
+.font-medium{font-weight:500}.font-semibold{font-weight:600}
+.leading-tight{line-height:1.25}.leading-7{line-height:1.75rem}
+.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}
+.tracking-\[0\.25em\]{letter-spacing:.25em}.tracking-\[0\.35em\]{letter-spacing:.35em}
+.uppercase{text-transform:uppercase}
+.text-stone-100{color:#f5f5f4}.text-stone-200{color:#e7e5e4}.text-stone-300{color:#d6d3d1}
+.text-stone-300\/90{color:rgba(214,211,209,.9)}.text-stone-400\/80{color:rgba(168,162,158,.8)}
+.text-stone-500{color:#78716c}.text-amber-200{color:#fde68a}.text-amber-300{color:#fcd34d}
+.text-amber-300\/80{color:rgba(252,211,77,.8)}.text-\[\#3a240f\]{color:#3a240f}
+.transition{transition-property:color,background-color,border-color,opacity,transform;transition-duration:.15s}
+.transition-all{transition-property:all;transition-duration:.15s}
+.duration-500{transition-duration:.5s}
+.pointer-events-none{pointer-events:none}.cursor-pointer{cursor:pointer}
+.hover\:bg-amber-500\/30:hover{background-color:rgba(245,158,11,.3)}
+.hover\:bg-white\/10:hover{background-color:rgba(255,255,255,.1)}
+.hover\:text-amber-300:hover{color:#fcd34d}
+.active\:scale-95:active{transform:scale(.95)}
+.active\:scale-\[0\.98\]:active{transform:scale(.98)}
+.focus\:outline-none:focus{outline:none}
+@media(min-width:640px){
+.sm\:bottom-7{bottom:1.75rem}.sm\:gap-5{gap:1.25rem}.sm\:pt-7{padding-top:1.75rem}
+.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}
+.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:py-2{padding-top:.5rem;padding-bottom:.5rem}
+.sm\:py-3{padding-top:.75rem;padding-bottom:.75rem}.sm\:py-10{padding-top:2.5rem;padding-bottom:2.5rem}
+.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}
+.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}
+.sm\:text-\[11px\]{font-size:11px}.sm\:w-10{width:2.5rem}.sm\:w-12{width:3rem}
+.sm\:inline{display:inline}
+}
+  </style>
+</head>
+<body class="relative w-full h-full text-stone-100">
+
+  <!-- Main Interactive Canvas -->
+  <canvas id="kintsugiCanvas"></canvas>
+
+  <!-- Top Minimalist Header -->
+  <header class="pointer-events-none absolute top-0 left-0 right-0 flex flex-col items-center pt-5 sm:pt-7 px-4 z-10">
+    <p class="text-[10px] sm:text-[11px] tracking-[0.35em] text-amber-300/80 uppercase mb-1.5" style="font-family:Inter,sans-serif;">A little task</p>
+    <div class="flex items-center gap-2.5">
+      <span class="h-px w-6 sm:w-10 bg-amber-400/50"></span>
+      <h1 class="font-serif-display text-2xl sm:text-3xl tracking-wider text-stone-100 font-semibold uppercase">
+        Kintsugi
+      </h1>
+      <span class="h-px w-6 sm:w-10 bg-amber-400/50"></span>
+    </div>
+    <p id="instructionText" class="mt-1.5 text-xs sm:text-sm text-stone-300/90 tracking-wide text-center hint-pulse transition-all duration-500">
+      Your task: drag the two halves together to mend the bowl
+    </p>
+  </header>
+
+  <!-- Status Badge when Mended -->
+  <div id="mendedBanner" class="hidden"></div>
+
+  <!-- Surprise link (appears when mended) -->
+  <div id="surpriseLink" class="hidden"></div>
+
+  <!-- Bottom Floating Controls -->
+  <footer class="absolute bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-10 w-max max-w-[94vw]">
+    <div class="glass-panel px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl flex items-center gap-3 sm:gap-5">
+      
+
+      <!-- Sound Toggle -->
+      <button id="soundToggle" title="Toggle Audio"
+        class="p-2 rounded-xl text-stone-300 hover:text-amber-300 hover:bg-white/10 transition cursor-pointer focus:outline-none">
+        <!-- Sound On SVG -->
+        <svg id="iconSoundOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+        </svg>
+        <!-- Sound Off SVG -->
+        <svg id="iconSoundOff" class="w-5 h-5 hidden text-stone-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+        </svg>
+      </button>
+
+      <!-- Break Again / Reset Button -->
+      <button id="resetBtn"
+        class="px-3.5 py-2 sm:px-4 sm:py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 text-amber-200 border border-amber-400/30 text-xs sm:text-sm font-medium tracking-wide flex items-center gap-1.5 transition cursor-pointer focus:outline-none">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>Break Again</span>
+      </button>
+
+    </div>
+  </footer>
+  <script>
+    /**
+     * Kintsugi Interactive Ceramic Restoration
+     * Single-file HTML5 Canvas + Web Audio API synthesis
+     */
+
+    const canvas = document.getElementById('kintsugiCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // UI Elements
+    const instructionText = document.getElementById('instructionText');
+    const mendedBanner = document.getElementById('mendedBanner');
+    const surpriseLink = document.getElementById('surpriseLink');
+    const resetBtn = document.getElementById('resetBtn');
+    const soundToggle = document.getElementById('soundToggle');
+    const iconSoundOn = document.getElementById('iconSoundOn');
+    const iconSoundOff = document.getElementById('iconSoundOff');
+
+    // State & Configuration
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // Glaze Palettes (Celadon Green, Ivory Porcelain, Indigo Glaze)
+    const GLAZES = {
+      celadon: {
+        name: 'Celadon Green',
+        extLight: '#b8d4c3',
+        extMid: '#6f9982',
+        extDark: '#365445',
+        intLight: '#cbe2d4',
+        intMid: '#7fa891',
+        intDark: '#2e473b',
+        rimHighlight: '#e8f5ed',
+        clayBody: '#d6cbb9',
+        clayShadow: '#9e927f',
+        footRing: '#8c7e6a',
+        speckle: 'rgba(35, 55, 45, 0.14)'
+      },
+      ivory: {
+        name: 'Ivory Porcelain',
+        extLight: '#ffffff',
+        extMid: '#f2f2f2',
+        extDark: '#d8d8d8',
+        intLight: '#ffffff',
+        intMid: '#f0f0f0',
+        intDark: '#d0d0d0',
+        rimHighlight: '#ffffff',
+        clayBody: '#f3f3f3',
+        clayShadow: '#d6d6d6',
+        footRing: '#e6e6e6',
+        speckle: 'rgba(120, 120, 120, 0.06)'
+      },
+      indigo: {
+        name: 'Indigo Glaze',
+        extLight: '#6b8cb5',
+        extMid: '#2d4669',
+        extDark: '#152236',
+        intLight: '#7b9bc2',
+        intMid: '#36527a',
+        intDark: '#121e30',
+        rimHighlight: '#bcd4f2',
+        clayBody: '#cfc6b8',
+        clayShadow: '#8f8577',
+        footRing: '#7d7263',
+        speckle: 'rgba(180, 210, 245, 0.12)'
+      }
+    };
+
+    let currentGlazeKey = 'ivory';
+
+    // Procedural Wood Table Texture (Offscreen Canvas for high FPS)
+    const tableCanvas = document.createElement('canvas');
+    const tableCtx = tableCanvas.getContext('2d');
+
+    // Bowl Geometry Dimensions (scaled dynamically to screen)
+    let bowlMetrics = {
+      rx: 170,          // Outer rim horizontal radius
+      ry: 54,           // Outer rim vertical perspective radius
+      height: 155,      // Bowl depth height
+      footRx: 74,       // Foot ring horizontal radius
+      footRy: 22,       // Foot ring vertical radius
+      wallThickness: 9  // Rim & ceramic cross-section thickness
+    };
+
+    // Jagged Fracture Line Data (normalized coordinates relative to bowl center)
+    let fracturePoints = [];
+
+    // Two Interactive Halves (Left and Right)
+    const halves = {
+      left: {
+        id: 'left',
+        x: 0,
+        y: 0,
+        targetX: 0,
+        targetY: 0,
+        vx: 0,
+        vy: 0,
+        angle: -0.06,
+        targetAngle: -0.06,
+        scale: 1,
+        dragging: false,
+        dragOffsetX: 0,
+        dragOffsetY: 0,
+        hover: false
+      },
+      right: {
+        id: 'right',
+        x: 0,
+        y: 0,
+        targetX: 0,
+        targetY: 0,
+        vx: 0,
+        vy: 0,
+        angle: 0.07,
+        targetAngle: 0.07,
+        scale: 1,
+        dragging: false,
+        dragOffsetX: 0,
+        dragOffsetY: 0,
+        hover: false
+      }
+    };
+
+    // Kintsugi Repair & Particle State
+    let isMended = false;
+    let mendProgress = 0;       // 0 to 1 animation of liquid gold filling crack
+    let goldShimmerPhase = 0;   // Continuous shimmer along gold seam
+    let snapPulse = 0;          // Elastic bounce on connect
+    let particles = [];         // Gold dust & spark particles
+    let activePointerId = null;
+    let draggedHalf = null;
+
+    // -------------------------------------------------------------------------
+    // WEB AUDIO API SOUND SYNTHESIS (No external audio files)
+    // -------------------------------------------------------------------------
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    /**
+     * Synthesizes a realistic high-Q ceramic resonant clink + warm golden harmonic shimmer
+     */
+    function playCeramicClinkSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+
+      // 1. Ceramic resonant partials (inharmonic bell/porcelain modes)
+      const frequencies = [1420, 2680, 4190, 5840];
+      const gains = [0.22, 0.16, 0.09, 0.04];
+      const decays = [0.38, 0.24, 0.14, 0.08];
+
+      frequencies.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        // Slight pitch drop on impact
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.985, now + decays[idx]);
+
+        gainNode.gain.setValueAtTime(0.0001, now);
+        gainNode.gain.linearRampToValueAtTime(gains[idx], now + 0.003);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + decays[idx]);
+
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + decays[idx] + 0.02);
+      });
+
+      // 2. Crisp transient tap (filtered noise burst)
+      const bufferSize = Math.floor(audioCtx.sampleRate * 0.025);
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+      }
+      const whiteNoise = audioCtx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+
+      const bandpass = audioCtx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.value = 2400;
+      bandpass.Q.value = 3.0;
+
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(0.35, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+
+      whiteNoise.connect(bandpass);
+      bandpass.connect(noiseGain);
+      noiseGain.connect(audioCtx.destination);
+      whiteNoise.start(now);
+
+      // 3. Subtle warm Kintsugi gold chime swell
+      const chimeOsc = audioCtx.createOscillator();
+      const chimeGain = audioCtx.createGain();
+      chimeOsc.type = 'sine';
+      chimeOsc.frequency.setValueAtTime(880, now + 0.06);
+      chimeOsc.frequency.exponentialRampToValueAtTime(1318.5, now + 0.65);
+
+      chimeGain.gain.setValueAtTime(0.0001, now + 0.06);
+      chimeGain.gain.linearRampToValueAtTime(0.055, now + 0.16);
+      chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+
+      chimeOsc.connect(chimeGain);
+      chimeGain.connect(audioCtx.destination);
+      chimeOsc.start(now + 0.06);
+      chimeOsc.stop(now + 0.9);
+    }
+
+    /**
+     * Subtle ceramic slide/scrape sound when picking up a piece
+     */
+    function playPickupSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.05);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.04, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    }
+
+    // -------------------------------------------------------------------------
+    // PROCEDURAL WOOD TEXTURE & JAGGED FRACTURE GENERATOR
+    // -------------------------------------------------------------------------
+    function buildTableTexture(w, h) {
+      tableCanvas.width = w;
+      tableCanvas.height = h;
+      const bgGrad = tableCtx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.05, w * 0.5, h * 0.55, Math.max(w, h) * 0.75);
+      bgGrad.addColorStop(0, '#141210');
+      bgGrad.addColorStop(0.6, '#0a0908');
+      bgGrad.addColorStop(1, '#000000');
+      tableCtx.fillStyle = bgGrad;
+      tableCtx.fillRect(0, 0, w, h);
+    }
+
+    /**
+     * Generates a realistic jagged ceramic fracture line running vertically
+     * from top rim through interior bowl basin, across the front wall, to the bottom foot.
+     */
+    function generateFractureLine() {
+      const m = bowlMetrics;
+      // The crack runs along both the back-interior wall and the front-exterior wall.
+      // We define a continuous 2D polyline in bowl-local space from top-back rim
+      // down through the center of the bowl, up over the front rim, and down the front outer wall to the foot.
+      fracturePoints = [];
+
+      // Segment A: Front Rim down to Foot Ring (Exterior front face)
+      // Top front rim is at (0, +m.ry), bottom foot center is at (0, +m.height)
+      const frontSteps = 18;
+      const frontPts = [];
+      let curX = (Math.random() - 0.5) * 8;
+      for (let i = 0; i <= frontSteps; i++) {
+        const t = i / frontSteps;
+        const y = m.ry + t * (m.height - m.ry);
+        // Taper jaggedness slightly near bottom foot
+        const amp = (1 - t * 0.35) * (m.rx * 0.075);
+        if (i > 0 && i < frontSteps) {
+          curX += (Math.random() - 0.5) * amp * 1.45;
+          curX = Math.max(-m.rx * 0.16, Math.min(m.rx * 0.16, curX));
+        } else if (i === frontSteps) {
+          curX *= 0.5;
+        }
+        frontPts.push({ x: curX, y: y, section: 'front' });
+      }
+
+      // Segment B: Back Rim down into Interior Basin to Front Rim (Interior visible bowl)
+      // Back rim is at (0, -m.ry), interior bottom is around (0, m.height * 0.36)
+      const backSteps = 16;
+      const backPts = [];
+      let backX = (Math.random() - 0.5) * 10;
+      const frontRimX = frontPts[0].x;
+      for (let i = 0; i <= backSteps; i++) {
+        const t = i / backSteps;
+        // Goes from -m.ry down into interior curve and meets frontPts[0] at +m.ry
+        const y = -m.ry + t * (m.ry * 2);
+        const amp = Math.sin(t * Math.PI) * (m.rx * 0.085);
+        if (i === backSteps) {
+          backX = frontRimX;
+        } else if (i > 0) {
+          backX += (Math.random() - 0.5) * amp * 1.4;
+          backX = Math.max(-m.rx * 0.18, Math.min(m.rx * 0.18, backX));
+        }
+        backPts.push({ x: backX, y: y, section: 'interior' });
+      }
+
+      fracturePoints = {
+        interior: backPts,
+        front: frontPts
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // BOWL GEOMETRY & REALISTIC SHADED RENDERING
+    // -------------------------------------------------------------------------
+
+    /**
+     * Traces the outer silhouette path of the entire intact ceramic bowl
+     */
+    function traceBowlSilhouette(ctx, m) {
+      ctx.beginPath();
+      // Top rim ellipse upper arc (left to right)
+      ctx.ellipse(0, 0, m.rx, m.ry, 0, Math.PI, 0, false);
+
+      // Right outer curved wall down to right foot
+      ctx.bezierCurveTo(
+        m.rx * 1.02, m.height * 0.58,
+        m.footRx * 1.38, m.height * 0.92,
+        m.footRx, m.height - m.footRy * 0.35
+      );
+
+      // Foot ring base
+      ctx.lineTo(m.footRx, m.height);
+      ctx.ellipse(0, m.height, m.footRx, m.footRy * 0.65, 0, 0, Math.PI, false);
+      ctx.lineTo(-m.footRx, m.height - m.footRy * 0.35);
+
+      // Left outer curved wall back up to left rim
+      ctx.bezierCurveTo(
+        -m.footRx * 1.38, m.height * 0.92,
+        -m.rx * 1.02, m.height * 0.58,
+        -m.rx, 0
+      );
+      ctx.closePath();
+    }
+
+    /**
+     * Builds the clipping polygon for either the LEFT half or RIGHT half
+     * following the exact jagged fracture line so both halves interlock seamlessly!
+     */
+    function traceHalfClipPath(ctx, side, m) {
+      const boundW = m.rx * 1.6;
+      const boundTop = -m.ry * 1.8;
+      const boundBot = m.height + m.footRy * 1.8;
+
+      ctx.beginPath();
+      if (side === 'left') {
+        ctx.moveTo(-boundW, boundTop);
+        // Go to top of interior fracture
+        const firstInt = fracturePoints.interior[0];
+        ctx.lineTo(firstInt.x, boundTop);
+        // Trace down interior fracture
+        for (let i = 0; i < fracturePoints.interior.length; i++) {
+          ctx.lineTo(fracturePoints.interior[i].x, fracturePoints.interior[i].y);
+        }
+        // Trace down front exterior fracture (skip index 0 since it matches interior last)
+        for (let i = 1; i < fracturePoints.front.length; i++) {
+          ctx.lineTo(fracturePoints.front[i].x, fracturePoints.front[i].y);
+        }
+        const lastFront = fracturePoints.front[fracturePoints.front.length - 1];
+        ctx.lineTo(lastFront.x, boundBot);
+        ctx.lineTo(-boundW, boundBot);
+      } else {
+        ctx.moveTo(boundW, boundTop);
+        const firstInt = fracturePoints.interior[0];
+        ctx.lineTo(firstInt.x, boundTop);
+        for (let i = 0; i < fracturePoints.interior.length; i++) {
+          ctx.lineTo(fracturePoints.interior[i].x, fracturePoints.interior[i].y);
+        }
+        for (let i = 1; i < fracturePoints.front.length; i++) {
+          ctx.lineTo(fracturePoints.front[i].x, fracturePoints.front[i].y);
+        }
+        const lastFront = fracturePoints.front[fracturePoints.front.length - 1];
+        ctx.lineTo(lastFront.x, boundBot);
+        ctx.lineTo(boundW, boundBot);
+      }
+      ctx.closePath();
+    }
+
+    /**
+     * Renders a complete 3D-shaded bowl inside the current transform,
+     * optionally clipped to 'left' or 'right' half, including exposed stoneware clay cross-section.
+     */
+    function drawBowlHalf(ctx, side, halfState) {
+      const m = bowlMetrics;
+      const glaze = GLAZES[currentGlazeKey];
+
+      ctx.save();
+      ctx.translate(halfState.x, halfState.y);
+      ctx.rotate(halfState.angle);
+      ctx.scale(halfState.scale, halfState.scale);
+
+      // 1. Soft Cast Shadow on Wooden Table
+      ctx.save();
+      traceHalfClipPath(ctx, side, m);
+      ctx.clip();
+
+      const shadowOffsetX = side === 'left' ? -10 : 12;
+      const shadowOffsetY = halfState.dragging ? 26 : 14;
+      const shadowBlur = halfState.dragging ? 34 : 20;
+
+      ctx.save();
+      ctx.translate(shadowOffsetX, shadowOffsetY);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.filter = `blur(${shadowBlur}px)`;
+      traceBowlSilhouette(ctx, m);
+      ctx.fill();
+      ctx.restore();
+
+      // Contact ambient occlusion directly under the foot
+      const footShadow = ctx.createRadialGradient(
+        0, m.height + 4, m.footRx * 0.2,
+        0, m.height + 6, m.footRx * 1.45
+      );
+      footShadow.addColorStop(0, 'rgba(0, 0, 0, 0.45)');
+      footShadow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = footShadow;
+      ctx.beginPath();
+      ctx.ellipse(0, m.height + 6, m.footRx * 1.45, m.footRy * 1.25, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Exposed Ceramic Cross-Section Thickness (3D depth edge along the jagged crack)
+      if (!isMended) {
+        ctx.save();
+        // Shift slightly opposite to the side to reveal the inner ceramic wall thickness
+        const thicknessShift = side === 'left' ? 5.5 : -5.5;
+        ctx.translate(thicknessShift, 2.5);
+        traceHalfClipPath(ctx, side, m);
+        ctx.clip();
+
+        // Draw stoneware clay body silhouette
+        traceBowlSilhouette(ctx, m);
+        const clayGrad = ctx.createLinearGradient(-m.rx, 0, m.rx, m.height);
+        clayGrad.addColorStop(0, glaze.clayBody);
+        clayGrad.addColorStop(0.5, glaze.clayShadow);
+        clayGrad.addColorStop(1, glaze.clayShadow);
+        ctx.fillStyle = clayGrad;
+        ctx.fill();
+
+        // Subtle porous stoneware grain along the exposed break edge
+        ctx.strokeStyle = 'rgba(160, 150, 140, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Main Glazed Ceramic Bowl Body (Clipped to Half)
+      ctx.save();
+      traceHalfClipPath(ctx, side, m);
+      ctx.clip();
+
+      // --- A. Un-glazed Foot Ring Base ---
+      ctx.fillStyle = glaze.footRing;
+      ctx.beginPath();
+      ctx.ellipse(0, m.height, m.footRx, m.footRy * 0.65, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(-m.footRx, m.height - m.footRy * 0.45, m.footRx * 2, m.footRy * 0.45);
+
+      // --- B. Exterior Curved Ceramic Wall ---
+      ctx.beginPath();
+      ctx.ellipse(0, 0, m.rx, m.ry, 0, 0, Math.PI, false);
+      ctx.bezierCurveTo(
+        m.rx * 1.02, m.height * 0.58,
+        m.footRx * 1.38, m.height * 0.92,
+        m.footRx, m.height - m.footRy * 0.4
+      );
+      ctx.ellipse(0, m.height - m.footRy * 0.4, m.footRx, m.footRy * 0.55, 0, 0, Math.PI, false);
+      ctx.bezierCurveTo(
+        -m.footRx * 1.38, m.height * 0.92,
+        -m.rx * 1.02, m.height * 0.58,
+        -m.rx, 0
+      );
+      ctx.closePath();
+
+      // 3D Cylindrical + Spherical Studio Lighting Gradient on Exterior
+      const extGrad = ctx.createLinearGradient(-m.rx, 0, m.rx, m.height * 0.85);
+      extGrad.addColorStop(0.0, glaze.extMid);
+      extGrad.addColorStop(0.24, glaze.extLight); // Studio key light on upper-left
+      extGrad.addColorStop(0.55, glaze.extMid);
+      extGrad.addColorStop(0.88, glaze.extDark);  // Core shadow on right
+      extGrad.addColorStop(1.0, glaze.extMid);   // Subtle bounce light on far right edge
+      ctx.fillStyle = extGrad;
+      ctx.fill();
+
+      // Vertical curvature shading (darker near bottom foot)
+      const vertShade = ctx.createLinearGradient(0, m.ry * 0.5, 0, m.height);
+      vertShade.addColorStop(0, 'rgba(0,0,0,0)');
+      vertShade.addColorStop(0.65, 'rgba(0,0,0,0.08)');
+      vertShade.addColorStop(1, 'rgba(0,0,0,0.22)');
+      ctx.fillStyle = vertShade;
+      ctx.fill();
+
+      // Subtle thrown-pottery horizontal wheel ribs
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.045)';
+      ctx.lineWidth = 1.2;
+      for (let r = 0.22; r < 0.85; r += 0.14) {
+        const yOff = m.height * r;
+        const rWidth = m.rx * (1 - r * 0.38);
+        ctx.beginPath();
+        ctx.ellipse(0, yOff, rWidth, m.ry * (1 - r * 0.45), 0, 0.12 * Math.PI, 0.88 * Math.PI);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // --- C. Interior Bowl Basin (3D concave depth) ---
+      const innerRx = m.rx - m.wallThickness;
+      const innerRy = m.ry - m.wallThickness * 0.42;
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, innerRx, innerRy, 0, 0, Math.PI * 2);
+      ctx.closePath();
+
+      // Concave lighting: Opposite to exterior! Left interior wall is in shadow, right interior wall catches light
+      const intGrad = ctx.createLinearGradient(-innerRx, -innerRy * 0.5, innerRx, innerRy * 0.8);
+      intGrad.addColorStop(0.0, glaze.intDark);
+      intGrad.addColorStop(0.38, glaze.intMid);
+      intGrad.addColorStop(0.76, glaze.intLight);
+      intGrad.addColorStop(1.0, glaze.intMid);
+      ctx.fillStyle = intGrad;
+      ctx.fill();
+
+      // Deep well radial ambient occlusion in bottom center of bowl
+      const wellGrad = ctx.createRadialGradient(
+        -innerRx * 0.12, innerRy * 0.18, innerRx * 0.08,
+        0, innerRy * 0.15, innerRx * 0.95
+      );
+      wellGrad.addColorStop(0, 'rgba(0, 0, 0, 0.18)');
+      wellGrad.addColorStop(0.6, 'rgba(0, 0, 0, 0.05)');
+      wellGrad.addColorStop(1, 'rgba(255, 255, 255, 0.08)');
+      ctx.fillStyle = wellGrad;
+      ctx.fill();
+
+      // --- D. Handcrafted Glaze Iron Speckles ---
+      ctx.fillStyle = glaze.speckle;
+      // Deterministic pseudo-random speckles so they stay locked to the ceramic surface
+      for (let i = 0; i < 42; i++) {
+        const sx = Math.sin(i * 78.233) * (m.rx * 0.85);
+        const sy = Math.cos(i * 45.164) * (m.height * 0.75) + m.height * 0.25;
+        const sr = 0.8 + (i % 3) * 0.55;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // --- E. Ceramic Rim Lip & Specular Glaze Highlight ---
+      ctx.beginPath();
+      ctx.ellipse(0, 0, m.rx - m.wallThickness * 0.5, m.ry - m.wallThickness * 0.22, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = glaze.clayBody;
+      ctx.lineWidth = m.wallThickness * 0.82;
+      ctx.stroke();
+
+      // Translucent glaze pooling over the rim
+      ctx.beginPath();
+      ctx.ellipse(0, 0, m.rx - m.wallThickness * 0.5, m.ry - m.wallThickness * 0.22, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = glaze.rimHighlight;
+      ctx.globalAlpha = 0.52;
+      ctx.lineWidth = m.wallThickness * 0.45;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // Crisp specular highlight arc on front & back rim
+      ctx.beginPath();
+      ctx.ellipse(0, -0.5, m.rx - 2, m.ry - 1, 0, Math.PI * 1.12, Math.PI * 1.48);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0.5, m.rx - 3, m.ry - 1.5, 0, Math.PI * 0.15, Math.PI * 0.45);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // --- F. Subtle Edge Bevel along the Jagged Fracture Line ---
+      ctx.strokeStyle = 'rgba(255, 250, 240, 0.45)';
+      ctx.lineWidth = 1.6;
+      traceFracturePolyline(ctx);
+      ctx.stroke();
+
+      ctx.restore(); // End half clip
+      ctx.restore(); // End half transform
+    }
+
+    /**
+     * Traces the full jagged fracture line (interior + front exterior)
+     */
+    function traceFracturePolyline(ctx) {
+      ctx.beginPath();
+      const intPts = fracturePoints.interior;
+      const frtPts = fracturePoints.front;
+      if (!intPts || intPts.length === 0) return;
+
+      ctx.moveTo(intPts[0].x, intPts[0].y);
+      for (let i = 1; i < intPts.length; i++) {
+        ctx.lineTo(intPts[i].x, intPts[i].y);
+      }
+      for (let i = 1; i < frtPts.length; i++) {
+        ctx.lineTo(frtPts[i].x, frtPts[i].y);
+      }
+    }
+
+    /**
+     * Renders the molten and solidified Kintsugi gold lacquer seam along the crack
+     */
+    function drawKintsugiGoldSeam(ctx) {
+      if (!isMended && mendProgress <= 0) return;
+
+      // Center point of the mended bowl
+      const cx = (halves.left.x + halves.right.x) * 0.5;
+      const cy = (halves.left.y + halves.right.y) * 0.5;
+      const angle = (halves.left.angle + halves.right.angle) * 0.5;
+      const scale = halves.left.scale;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
+
+      // Combine all points along the fracture for progressive reveal
+      const allPts = [
+        ...fracturePoints.interior,
+        ...fracturePoints.front.slice(1)
+      ];
+
+      // Determine how many segments to draw based on mendProgress (0 -> 1)
+      const totalSegments = allPts.length - 1;
+      const currentFloatIdx = mendProgress * totalSegments;
+      const maxIdx = Math.floor(currentFloatIdx);
+      const subT = currentFloatIdx - maxIdx;
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Build progressive path
+      ctx.beginPath();
+      ctx.moveTo(allPts[0].x, allPts[0].y);
+      for (let i = 1; i <= maxIdx && i < allPts.length; i++) {
+        ctx.lineTo(allPts[i].x, allPts[i].y);
+      }
+      if (maxIdx < totalSegments) {
+        const p1 = allPts[maxIdx];
+        const p2 = allPts[maxIdx + 1];
+        ctx.lineTo(
+          p1.x + (p2.x - p1.x) * subT,
+          p1.y + (p2.y - p1.y) * subT
+        );
+      }
+
+      // 1. Warm Urushi Lacquer Undercoat (dark crimson-brown border)
+      ctx.strokeStyle = 'rgba(92, 42, 14, 0.85)';
+      ctx.lineWidth = 6.2;
+      ctx.stroke();
+
+      // 2. Molten Glow Aura while solidifying
+      if (mendProgress < 1) {
+        ctx.save();
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Rich 24k Gold Metallic Base
+      const goldGrad = ctx.createLinearGradient(0, -bowlMetrics.ry, 0, bowlMetrics.height);
+      const shimmerPos = (Math.sin(goldShimmerPhase) + 1) * 0.5;
+      goldGrad.addColorStop(0, '#d97706');
+      goldGrad.addColorStop(Math.max(0.05, shimmerPos - 0.18), '#f59e0b');
+      goldGrad.addColorStop(shimmerPos, '#fef9c3'); // Bright specular gold gleam
+      goldGrad.addColorStop(Math.min(0.95, shimmerPos + 0.18), '#eab308');
+      goldGrad.addColorStop(1, '#b45309');
+
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 4.2;
+      ctx.stroke();
+
+      // 4. Fine Raised Gold Ridge Highlight
+      ctx.strokeStyle = 'rgba(255, 251, 214, 0.78)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // 5. Glowing Molten Tip at the leading edge of the gold flow
+      if (mendProgress < 1 && maxIdx < totalSegments) {
+        const p1 = allPts[maxIdx];
+        const p2 = allPts[maxIdx + 1];
+        const tipX = p1.x + (p2.x - p1.x) * subT;
+        const tipY = p1.y + (p2.y - p1.y) * subT;
+
+        const tipGlow = ctx.createRadialGradient(tipX, tipY, 0, tipX, tipY, 16);
+        tipGlow.addColorStop(0, 'rgba(255, 255, 230, 1)');
+        tipGlow.addColorStop(0.35, 'rgba(251, 191, 36, 0.85)');
+        tipGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = tipGlow;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 16, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    /**
+     * Subtle magnetic alignment guide line when halves are brought close together
+     */
+    function drawProximityGuide(ctx) {
+      if (isMended) return;
+      const dx = halves.right.x - halves.left.x;
+      const dy = halves.right.y - halves.left.y;
+      const dist = Math.hypot(dx, dy);
+      const maxGuideDist = bowlMetrics.rx * 1.15;
+
+      if (dist < maxGuideDist) {
+        const strength = Math.max(0, 1 - dist / maxGuideDist);
+        const midX = (halves.left.x + halves.right.x) * 0.5;
+        const midY = (halves.left.y + halves.right.y) * 0.5 + bowlMetrics.height * 0.4;
+
+        ctx.save();
+        const glow = ctx.createRadialGradient(midX, midY, 4, midX, midY, bowlMetrics.rx * 0.75);
+        glow.addColorStop(0, `rgba(251, 191, 36, ${strength * 0.28})`);
+        glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(midX, midY, bowlMetrics.rx * 0.75, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // PARTICLE EFFECTS (GOLD DUST & SPARKS ON MEND)
+    // -------------------------------------------------------------------------
+    function spawnGoldParticles(cx, cy) {
+      const allPts = [
+        ...fracturePoints.interior,
+        ...fracturePoints.front
+      ];
+      for (let i = 0; i < 48; i++) {
+        const sample = allPts[Math.floor(Math.random() * allPts.length)];
+        const px = cx + sample.x + (Math.random() - 0.5) * 10;
+        const py = cy + sample.y + (Math.random() - 0.5) * 10;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.4 + Math.random() * 2.2;
+
+        particles.push({
+          x: px,
+          y: py,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.6,
+          size: 1.2 + Math.random() * 2.6,
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.015,
+          twinkle: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function updateAndDrawParticles(ctx) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.97;
+        p.vy *= 0.97;
+        p.alpha -= p.decay;
+        p.twinkle += 0.25;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        const flicker = 0.65 + 0.35 * Math.sin(p.twinkle);
+        ctx.save();
+        ctx.fillStyle = `rgba(254, 240, 138, ${p.alpha * flicker})`;
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // PHYSICS, MAGNETIC ALIGNMENT & INTERACTION LOOP
+    // -------------------------------------------------------------------------
+    function triggerMend() {
+      if (isMended) return;
+      isMended = true;
+      mendProgress = 0.02;
+      snapPulse = 1.0;
+
+      // Snap both halves to exact shared center
+      const centerX = (halves.left.x + halves.right.x) * 0.5;
+      const centerY = (halves.left.y + halves.right.y) * 0.5;
+
+      // Keep inside comfortable screen bounds
+      const clampedX = Math.max(bowlMetrics.rx * 1.15, Math.min(width - bowlMetrics.rx * 1.15, centerX));
+      const clampedY = Math.max(bowlMetrics.ry * 2.2, Math.min(height - bowlMetrics.height * 1.25, centerY));
+
+      halves.left.targetX = clampedX;
+      halves.left.targetY = clampedY;
+      halves.left.targetAngle = 0;
+      halves.left.dragging = false;
+
+      halves.right.targetX = clampedX;
+      halves.right.targetY = clampedY;
+      halves.right.targetAngle = 0;
+      halves.right.dragging = false;
+
+      draggedHalf = null;
+      activePointerId = null;
+
+      playCeramicClinkSound();
+      spawnGoldParticles(clampedX, clampedY);
+
+      // Auto-move to surprise page smoothly after mend
+      instructionText.classList.remove('hint-pulse');
+      setTimeout(function(){
+        document.body.classList.add('fade-out');
+        setTimeout(function(){ window.location.href = 'her.html'; }, 850);
+      }, 1400);
+    }
+
+    function resetBowl(regenerateCrack = true) {
+      isMended = false;
+      mendProgress = 0;
+      snapPulse = 0;
+      particles = [];
+      draggedHalf = null;
+      activePointerId = null;
+
+      if (regenerateCrack) {
+        generateFractureLine();
+      }
+
+      const cx = width * 0.5;
+      const cy = height * 0.5 - bowlMetrics.height * 0.38;
+      const spread = Math.min(width * 0.23, bowlMetrics.rx * 0.92);
+
+      halves.left.targetX = cx - spread;
+      halves.left.targetY = cy + (Math.random() - 0.5) * 24;
+      halves.left.targetAngle = -0.065;
+      halves.left.dragging = false;
+
+      halves.right.targetX = cx + spread;
+      halves.right.targetY = cy + (Math.random() - 0.5) * 24;
+      halves.right.targetAngle = 0.075;
+      halves.right.dragging = false;
+
+      // Reset UI
+      instructionText.textContent = 'Your task: drag the two halves together to mend the bowl';
+      instructionText.classList.add('hint-pulse');
+      mendedBanner.classList.add('opacity-0', '-translate-y-2');
+      mendedBanner.classList.remove('opacity-100', 'translate-y-0');
+      surpriseLink.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+      surpriseLink.classList.remove('opacity-100', 'translate-y-0');
+    }
+
+    function updatePhysics() {
+      const snapThreshold = Math.max(36, bowlMetrics.rx * 0.24);
+      const magnetRadius = bowlMetrics.rx * 0.85;
+
+      // Distance between the two halves' fracture centers
+      const dx = halves.right.x - halves.left.x;
+      const dy = halves.right.y - halves.left.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (!isMended) {
+        // Magnetic orientation alignment: as the two halves approach each other,
+        // their tilt angles smoothly straighten toward 0 so the jagged teeth line up!
+        const alignFactor = Math.max(0, Math.min(1, 1 - dist / magnetRadius));
+
+        if (!halves.left.dragging) {
+          halves.left.targetAngle = -0.065 * (1 - alignFactor);
+        } else {
+          halves.left.targetAngle = -0.02 * (1 - alignFactor);
+        }
+
+        if (!halves.right.dragging) {
+          halves.right.targetAngle = 0.075 * (1 - alignFactor);
+        } else {
+          halves.right.targetAngle = 0.02 * (1 - alignFactor);
+        }
+
+        // Subtle magnetic pull when very close (even before release, or upon release)
+        if (dist < snapThreshold && (halves.left.dragging || halves.right.dragging)) {
+          triggerMend();
+        }
+      }
+
+      // Smooth spring interpolation for both halves
+      ['left', 'right'].forEach((key) => {
+        const h = halves[key];
+        const lerpPos = h.dragging ? 0.36 : 0.16;
+        const lerpAngle = 0.18;
+
+        h.x += (h.targetX - h.x) * lerpPos;
+        h.y += (h.targetY - h.y) * lerpPos;
+        h.angle += (h.targetAngle - h.angle) * lerpAngle;
+
+        // Subtle lift scale when dragging or snapping
+        let desiredScale = h.dragging ? 1.035 : 1.0;
+        if (snapPulse > 0.001) {
+          desiredScale += Math.sin(snapPulse * Math.PI) * 0.04;
+        }
+        h.scale += (desiredScale - h.scale) * 0.22;
+      });
+
+      if (snapPulse > 0) {
+        snapPulse = Math.max(0, snapPulse - 0.06);
+      }
+
+      // Animate liquid gold filling the fracture once mended
+      if (isMended && mendProgress < 1) {
+        mendProgress = Math.min(1, mendProgress + 0.022);
+      }
+
+      goldShimmerPhase += 0.025;
+    }
+
+    // -------------------------------------------------------------------------
+    // HIT TESTING & POINTER (MOUSE + TOUCH) EVENTS
+    // -------------------------------------------------------------------------
+    function hitTestHalf(px, py, side) {
+      const h = halves[side];
+      const m = bowlMetrics;
+
+      // Transform pointer into half's local coordinates
+      const dx = px - h.x;
+      const dy = py - h.y;
+      const cos = Math.cos(-h.angle);
+      const sin = Math.sin(-h.angle);
+      const lx = (dx * cos - dy * sin) / h.scale;
+      const ly = (dx * sin + dy * cos) / h.scale;
+
+      // Generous bounding region for easy touch & mouse grabbing
+      const pad = 22;
+      if (ly < -m.ry - pad || ly > m.height + m.footRy + pad) return false;
+
+      if (side === 'left') {
+        return lx >= -m.rx - pad && lx <= m.rx * 0.22;
+      } else {
+        return lx >= -m.rx * 0.22 && lx <= m.rx + pad;
+      }
+    }
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (activePointerId !== null) return;
+      initAudio();
+
+      const pos = getPointerPos(e);
+
+      // Check top-most rendered half first (right half is drawn after left half)
+      let picked = null;
+      if (hitTestHalf(pos.x, pos.y, 'right')) {
+        picked = halves.right;
+      } else if (hitTestHalf(pos.x, pos.y, 'left')) {
+        picked = halves.left;
+      }
+
+      if (picked) {
+        activePointerId = e.pointerId;
+        canvas.setPointerCapture(e.pointerId);
+        draggedHalf = picked;
+        picked.dragging = true;
+        picked.dragOffsetX = pos.x - picked.x;
+        picked.dragOffsetY = pos.y - picked.y;
+        canvas.style.cursor = 'grabbing';
+
+        if (!isMended) {
+          playPickupSound();
+        }
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const pos = getPointerPos(e);
+
+      if (draggedHalf && e.pointerId === activePointerId) {
+        const marginX = bowlMetrics.rx * 0.45;
+        const marginTop = bowlMetrics.ry * 1.4;
+        const marginBot = height - bowlMetrics.height * 0.95;
+
+        const nextX = Math.max(marginX, Math.min(width - marginX, pos.x - draggedHalf.dragOffsetX));
+        const nextY = Math.max(marginTop, Math.min(marginBot, pos.y - draggedHalf.dragOffsetY));
+
+        if (isMended) {
+          // If already mended, both halves move together as one unified bowl!
+          halves.left.targetX = nextX;
+          halves.left.targetY = nextY;
+          halves.right.targetX = nextX;
+          halves.right.targetY = nextY;
+        } else {
+          draggedHalf.targetX = nextX;
+          draggedHalf.targetY = nextY;
+        }
+      } else {
+        // Hover cursor feedback
+        const overRight = hitTestHalf(pos.x, pos.y, 'right');
+        const overLeft = hitTestHalf(pos.x, pos.y, 'left');
+        halves.right.hover = overRight;
+        halves.left.hover = overLeft;
+        canvas.style.cursor = (overRight || overLeft) ? 'grab' : 'default';
+      }
+    });
+
+    function releasePointer(e) {
+      if (e.pointerId !== activePointerId) return;
+      if (draggedHalf) {
+        draggedHalf.dragging = false;
+
+        // Check proximity on release as well
+        if (!isMended) {
+          const dist = Math.hypot(
+            halves.right.x - halves.left.x,
+            halves.right.y - halves.left.y
+          );
+          if (dist < bowlMetrics.rx * 0.34) {
+            triggerMend();
+          }
+        }
+      }
+      draggedHalf = null;
+      activePointerId = null;
+      canvas.style.cursor = 'default';
+    }
+
+    canvas.addEventListener('pointerup', releasePointer);
+    canvas.addEventListener('pointercancel', releasePointer);
+
+    // -------------------------------------------------------------------------
+    // MAIN RENDER LOOP & RESPONSIVE RESIZING
+    // -------------------------------------------------------------------------
+    function render() {
+      updatePhysics();
+
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Draw artisanal wooden table surface
+      ctx.drawImage(tableCanvas, 0, 0, width, height);
+
+      // 2. Subtle warm golden glow when two halves are close to connecting
+      drawProximityGuide(ctx);
+
+      // 3. Draw Left & Right Ceramic Bowl Halves
+      // Ensure whichever half is actively dragged renders on top for natural overlap
+      if (halves.left.dragging) {
+        drawBowlHalf(ctx, 'right', halves.right);
+        drawBowlHalf(ctx, 'left', halves.left);
+      } else {
+        drawBowlHalf(ctx, 'left', halves.left);
+        drawBowlHalf(ctx, 'right', halves.right);
+      }
+
+      // 4. Draw Kintsugi Molten/Solidified Gold Seam on top when connected
+      drawKintsugiGoldSeam(ctx);
+
+      // 5. Draw Gold Sparkle Particles
+      updateAndDrawParticles(ctx);
+
+      requestAnimationFrame(render);
+    }
+
+    function handleResize() {
+      const prevW = width || window.innerWidth;
+      const prevH = height || window.innerHeight;
+
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Scale bowl nicely for mobile portrait vs desktop landscape
+      const minDim = Math.min(width, height);
+      const isPortrait = height > width;
+      const baseRadius = isPortrait
+        ? Math.max(92, Math.min(155, width * 0.25))
+        : Math.max(125, Math.min(195, minDim * 0.28));
+
+      bowlMetrics.rx = baseRadius;
+      bowlMetrics.ry = baseRadius * 0.32;
+      bowlMetrics.height = baseRadius * 0.92;
+      bowlMetrics.footRx = baseRadius * 0.44;
+      bowlMetrics.footRy = baseRadius * 0.13;
+      bowlMetrics.wallThickness = Math.max(6.5, baseRadius * 0.054);
+
+      buildTableTexture(width, height);
+
+      if (fracturePoints.length === 0) {
+        generateFractureLine();
+        resetBowl(false);
+        // Immediately place at target on initial load
+        halves.left.x = halves.left.targetX;
+        halves.left.y = halves.left.targetY;
+        halves.right.x = halves.right.targetX;
+        halves.right.y = halves.right.targetY;
+      } else {
+        // Proportionally reposition existing halves on window resize
+        const scaleX = width / prevW;
+        const scaleY = height / prevH;
+        ['left', 'right'].forEach((k) => {
+          halves[k].x *= scaleX;
+          halves[k].y *= scaleY;
+          halves[k].targetX *= scaleX;
+          halves[k].targetY *= scaleY;
+        });
+        generateFractureLine();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // UI EVENT LISTENERS
+    // -------------------------------------------------------------------------
+    resetBtn.addEventListener('click', () => {
+      initAudio();
+      playPickupSound();
+      resetBowl(true);
+    });
+
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) {
+        iconSoundOn.classList.remove('hidden');
+        iconSoundOff.classList.add('hidden');
+        initAudio();
+        playPickupSound();
+      } else {
+        iconSoundOn.classList.add('hidden');
+        iconSoundOff.classList.remove('hidden');
+      }
+    });
+
+
+    window.addEventListener('resize', handleResize);
+
+    // Initialize application on load
+    window.onload = function () {
+      handleResize();
+      requestAnimationFrame(render);
+    };
+  </script>
+
+  <script>
+  function notifyParent(){ try{ window.parent.postMessage('kintsugi-gesture','*'); }catch(e){} }
+  window.addEventListener('pointerdown', notifyParent);
+  window.addEventListener('touchstart', notifyParent, {passive:true});
+  window.addEventListener('keydown', notifyParent);
+  window.addEventListener('click', notifyParent);
+  </script>
+</body>
+</html>

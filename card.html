@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kintsugi — A Little Surprise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: #080705;
+      color: #f5f5f4;
+      overflow-x: hidden;
+    }
+    .font-serif-display { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .wood-bg {
+      background:
+        radial-gradient(ellipse at 50% 12%, rgba(116, 77, 35, .22), transparent 38%),
+        radial-gradient(ellipse at 50% 90%, rgba(48, 69, 37, .1), transparent 45%),
+        #080705;
+      min-height: 100vh;
+      min-height: 100svh;
+    }
+    .glass-panel {
+      background: rgba(28, 25, 23, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .card {
+      background: linear-gradient(155deg, rgba(35, 29, 22, .97), rgba(17, 16, 14, .98) 72%);
+      color: #f5f5f4;
+      border: 1px solid rgba(245, 213, 150, .2);
+      box-shadow: 0 28px 70px rgba(0,0,0,.52), 0 0 0 5px rgba(212,160,74,.035), inset 0 1px rgba(255,255,255,.035);
+    }
+    .gold-line {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #d4a04a, #f3d58a, #d4a04a, transparent);
+    }
+    main{padding-block:clamp(2rem,7vh,4.5rem)}
+    .brand{opacity:.9}
+    .envelope-scene{position:relative;isolation:isolate;perspective:1000px}
+    .letter-content{position:relative;z-index:1;visibility:hidden;opacity:0;transform:translateY(16px);transition:opacity .45s ease .2s,transform .45s ease .2s,visibility 0s linear .2s}
+    .envelope{
+      position:absolute;inset:0;z-index:2;overflow:hidden;border:1px solid rgba(255,230,178,.45);border-radius:1rem;
+      background:#8a5a30;box-shadow:0 16px 36px rgba(0,0,0,.35);transition:opacity .35s ease .45s,visibility 0s linear .8s
+    }
+    .envelope::before,.envelope::after{position:absolute;inset:0;content:""}
+    .envelope::before{background:#a86d3a;clip-path:polygon(0 0,50% 55%,0 100%)}
+    .envelope::after{background:#9a6234;clip-path:polygon(100% 0,100% 100%,50% 55%)}
+    .envelope-front{position:absolute;inset:0;z-index:2;background:#b87a43;clip-path:polygon(0 100%,50% 45%,100% 100%)}
+    .envelope-flap{
+      position:absolute;inset:0;z-index:3;background:#c88a52;
+      clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:top;transition:transform .6s ease
+    }
+    .envelope-caption,.envelope-hint{
+      position:absolute;left:1rem;right:1rem;z-index:4;margin:0;text-align:center;
+      font:600 10px/1.5 Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,246,225,.9);pointer-events:none
+    }
+    .envelope-caption{top:14%}
+    .envelope-hint{bottom:9%;font-size:12px;letter-spacing:.04em;text-transform:none;font-weight:500}
+    .envelope-heart{
+      position:absolute;top:52%;left:50%;z-index:4;display:flex;align-items:center;justify-content:center;
+      width:3.5rem;height:3.5rem;padding:0;transform:translate(-50%,-50%);border:1px solid rgba(255,245,220,.8);
+      border-radius:50%;background:#d8ad5a;color:#4a2a14;cursor:pointer;transition:transform .2s ease,opacity .2s ease
+    }
+    .envelope-heart:hover{transform:translate(-50%,-50%) scale(1.05)}
+    .envelope-heart:focus-visible{outline:2px solid #fef3c7;outline-offset:4px}
+    .envelope-heart:disabled{cursor:default}
+    .envelope-heart svg{width:1.6rem;height:1.6rem}
+    .envelope-scene.opened .letter-content{visibility:visible;opacity:1;transform:none}
+    .envelope-scene.opened .envelope-flap{transform:rotateX(180deg)}
+    .envelope-scene.opened .envelope{visibility:hidden;opacity:0;pointer-events:none}
+    .envelope-scene.opened .envelope-heart{opacity:0}
+    .task-kicker{display:flex;align-items:center;justify-content:center;gap:.65rem}
+    .task-kicker::before,.task-kicker::after{content:"";width:1.5rem;height:1px;background:rgba(212,160,74,.5)}
+    .task-copy{max-width:22rem;margin-inline:auto}
+    .task-link{min-height:3.25rem;box-shadow:0 10px 24px rgba(176,122,46,.3);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+    .task-link:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 14px 28px rgba(176,122,46,.38)}
+    .task-link:focus-visible{outline:2px solid #fef3c7;outline-offset:4px}
+    @media(max-width:480px){
+      main{padding-block:2rem}
+      .envelope-caption{font-size:9px}
+      .envelope-hint{font-size:11px}
+    }
+    @media(prefers-reduced-motion:reduce){.letter-content,.envelope,.envelope-flap,.envelope-heart,.task-link{transition:none!important;animation:none!important}}
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .float-in { animation: floatIn 0.9s ease-out both; }
+    .float-in-d { animation: floatIn 0.9s ease-out 0.15s both; }
+    .float-in-d2 { animation: floatIn 0.9s ease-out 0.3s both; }
+
+/* minimal utilities (replaces Tailwind CDN for this page) */
+*,::before,::after{box-sizing:border-box;border:0 solid}
+.hidden{display:none}
+.relative{position:relative}.absolute{position:absolute}
+.inset-0{top:0;right:0;bottom:0;left:0}
+.top-0{top:0}.left-0{left:0}.right-0{right:0}.bottom-5{bottom:1.25rem}
+.left-1\/2{left:50%}.-translate-x-1\/2{transform:translateX(-50%)}
+.z-10{z-index:10}
+.flex{display:flex}.inline-flex{display:inline-flex}.flex-col{flex-direction:column}
+.items-center{align-items:center}.justify-center{justify-content:center}
+.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}
+.w-full{width:100%}.h-full{height:100%}.w-4{width:1rem}.h-4{height:1rem}
+.w-5{width:1.25rem}.h-5{height:1.25rem}.w-6{width:1.5rem}.h-6{height:1.5rem}
+.w-7{width:1.75rem}.h-7{height:1.75rem}.w-8{width:2rem}.w-14{width:3.5rem}.h-14{height:3.5rem}
+.w-24{width:6rem}.h-px{height:1px}.w-max{width:max-content}
+.max-w-md{max-width:28rem}.max-w-\[94vw\]{max-width:94vw}
+.mx-auto{margin-left:auto;margin-right:auto}
+.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}
+.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-7{margin-bottom:1.75rem}
+.mt-1\.5{margin-top:.375rem}.mt-6{margin-top:1.5rem}
+.p-2{padding:.5rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}
+.px-4{padding-left:1rem;padding-right:1rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}
+.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}
+.px-7{padding-left:1.75rem;padding-right:1.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}
+.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.pt-5{padding-top:1.25rem}
+.rounded-xl{border-radius:.75rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}
+.border{border-width:1px}
+.border-amber-400\/30{border-color:rgba(251,191,36,.3)}
+.bg-amber-400\/50{background-color:rgba(251,191,36,.5)}
+.bg-amber-500\/20{background-color:rgba(245,158,11,.2)}
+.text-center{text-align:center}
+.text-xs{font-size:.75rem;line-height:1rem}.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-lg{font-size:1.125rem;line-height:1.75rem}.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[15px\]{font-size:15px}
+.font-medium{font-weight:500}.font-semibold{font-weight:600}
+.leading-tight{line-height:1.25}.leading-7{line-height:1.75rem}
+.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}
+.tracking-\[0\.25em\]{letter-spacing:.25em}.tracking-\[0\.35em\]{letter-spacing:.35em}
+.uppercase{text-transform:uppercase}
+.text-stone-100{color:#f5f5f4}.text-stone-200{color:#e7e5e4}.text-stone-300{color:#d6d3d1}
+.text-stone-300\/90{color:rgba(214,211,209,.9)}.text-stone-400\/80{color:rgba(168,162,158,.8)}
+.text-stone-500{color:#78716c}.text-amber-200{color:#fde68a}.text-amber-300{color:#fcd34d}
+.text-amber-300\/80{color:rgba(252,211,77,.8)}.text-\[\#3a240f\]{color:#3a240f}
+.transition{transition-property:color,background-color,border-color,opacity,transform;transition-duration:.15s}
+.transition-all{transition-property:all;transition-duration:.15s}
+.duration-500{transition-duration:.5s}
+.pointer-events-none{pointer-events:none}.cursor-pointer{cursor:pointer}
+.hover\:bg-amber-500\/30:hover{background-color:rgba(245,158,11,.3)}
+.hover\:bg-white\/10:hover{background-color:rgba(255,255,255,.1)}
+.hover\:text-amber-300:hover{color:#fcd34d}
+.active\:scale-95:active{transform:scale(.95)}
+.active\:scale-\[0\.98\]:active{transform:scale(.98)}
+.focus\:outline-none:focus{outline:none}
+@media(min-width:640px){
+.sm\:bottom-7{bottom:1.75rem}.sm\:gap-5{gap:1.25rem}.sm\:pt-7{padding-top:1.75rem}
+.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}
+.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:py-2{padding-top:.5rem;padding-bottom:.5rem}
+.sm\:py-3{padding-top:.75rem;padding-bottom:.75rem}.sm\:py-10{padding-top:2.5rem;padding-bottom:2.5rem}
+.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}
+.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}
+.sm\:text-\[11px\]{font-size:11px}.sm\:w-10{width:2.5rem}.sm\:w-12{width:3rem}
+.sm\:inline{display:inline}
+}
+  </style>
+</head>
+<body class="wood-bg flex items-center justify-center px-4 py-10">
+
+  <main class="w-full max-w-md mx-auto text-center relative z-10">
+    <div class="brand flex items-center justify-center gap-3 mb-6 float-in">
+      <span class="h-px w-8 sm:w-12 bg-amber-400/50"></span>
+      <p class="font-serif-display text-lg sm:text-xl tracking-[0.25em] text-stone-200 uppercase">Kintsugi</p>
+      <span class="h-px w-8 sm:w-12 bg-amber-400/50"></span>
+    </div>
+
+    <div class="envelope-scene" id="envelope-scene">
+      <div class="card rounded-2xl px-6 py-8 sm:px-8 sm:py-10 letter-content" id="letter-content" aria-hidden="true">
+        <p class="task-kicker text-[11px] tracking-[0.35em] uppercase text-amber-300/80 font-semibold mb-3" style="font-family:Inter,sans-serif;">A little task for you</p>
+        <h1 class="font-serif-display text-3xl sm:text-4xl font-semibold leading-tight text-stone-100 mb-4">
+          Mend what is broken
+        </h1>
+        <div class="gold-line w-24 mx-auto mb-5"></div>
+        <p class="task-copy text-[15px] leading-7 text-stone-300 mb-2" style="font-family:Inter,sans-serif;">
+          Something precious has cracked. Put the pieces back together with care.
+        </p>
+        <p class="task-copy text-[15px] leading-7 text-stone-300 mb-7" style="font-family:Inter,sans-serif;">
+          Complete the <span class="font-semibold text-amber-300">Kintsugi</span> task to reveal your surprise.
+        </p>
+
+        <a href="kintsugi.html" class="task-link inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold tracking-wide active:scale-[0.98]"
+           style="background: linear-gradient(135deg, #d4a04a, #b07a2e); color: #2a1a0a; box-shadow: 0 10px 24px rgba(176,122,46,0.35); text-decoration:none; font-family:Inter,sans-serif;">
+          <span>Begin the task</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+        </a>
+      </div>
+      <div class="envelope" id="envelope" aria-hidden="false">
+        <div class="envelope-front"></div>
+        <div class="envelope-flap"></div>
+        <p class="envelope-caption">A little letter for you</p>
+        <button class="envelope-heart" type="button" id="music-heart" aria-label="Open your letter and start the music" aria-expanded="false">
+          <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z"/>
+          </svg>
+        </button>
+        <p class="envelope-hint">Tap the heart to open</p>
+      </div>
+    </div>
+
+    <p class="mt-6 text-xs tracking-wide text-stone-400/80 float-in-d2" style="font-family:Inter,sans-serif;">
+      金継ぎ &nbsp;·&nbsp; the art of golden repair
+    </p>
+  </main>
+
+  <script>
+  document.getElementById('music-heart').addEventListener('click', function(){
+    document.getElementById('envelope-scene').classList.add('opened');
+    document.getElementById('letter-content').setAttribute('aria-hidden', 'false');
+    document.getElementById('envelope').setAttribute('aria-hidden', 'true');
+    this.setAttribute('aria-expanded', 'true');
+    this.disabled = true;
+    window.parent.postMessage({type:'play-music'}, '*');
+  });
+  </script>
+</body>
+</html>
