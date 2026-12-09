@@ -138,7 +138,7 @@
       <span class="h-px w-6 sm:w-10 bg-amber-400/50"></span>
     </div>
     <p id="instructionText" class="mt-1.5 text-xs sm:text-sm text-stone-300/90 tracking-wide text-center hint-pulse transition-all duration-500">
-      Your task: drag both halves together at once to mend the bowl
+      Drag the halves together to mend the bowl
     </p>
   </header>
 
@@ -1026,6 +1026,10 @@
       }, 1400);
     }
 
+    function isMobileView() {
+      return window.matchMedia('(max-width: 768px), (pointer: coarse)').matches && window.innerWidth <= 900;
+    }
+
     function resetBowl(regenerateCrack = true) {
       isMended = false;
       mendProgress = 0;
@@ -1055,7 +1059,9 @@
       halves.right.dragging = false;
 
       // Reset UI
-      instructionText.textContent = 'Your task: drag both halves together at once to mend the bowl';
+      instructionText.textContent = isMobileView()
+        ? 'Use both hands: drag both halves together at once to mend the bowl'
+        : 'Drag the halves together to mend the bowl';
       instructionText.classList.add('hint-pulse');
       mendedBanner.classList.add('opacity-0', '-translate-y-2');
       mendedBanner.classList.remove('opacity-100', 'translate-y-0');
@@ -1089,9 +1095,14 @@
           halves.right.targetAngle = 0.02 * (1 - alignFactor);
         }
 
-        // Only mend once BOTH halves are being dragged together —
-        // dragging a single half next to the other must not connect them.
-        if (dist < snapThreshold && halves.left.dragging && halves.right.dragging) {
+        // On mobile, require both hands holding both halves to connect.
+        // On desktop, connecting is allowed when the halves are brought together.
+        const bothHandsRequired = isMobileView();
+        const canMend = bothHandsRequired
+          ? (halves.left.dragging && halves.right.dragging)
+          : (halves.left.dragging || halves.right.dragging);
+
+        if (dist < snapThreshold && canMend) {
           triggerMend();
         }
       }
@@ -1289,6 +1300,12 @@
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (!isMended) {
+        instructionText.textContent = isMobileView()
+          ? 'Use both hands: drag both halves together at once to mend the bowl'
+          : 'Drag the halves together to mend the bowl';
+      }
 
       // Scale bowl nicely for mobile portrait vs desktop landscape
       const minDim = Math.min(width, height);
